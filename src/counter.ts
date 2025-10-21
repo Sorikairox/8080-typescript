@@ -500,12 +500,73 @@ export class CPU8080 {
       0x3e: { bytes: 2, cycles: 7, exec: (cpu) => cpu.mviA() }, // MVI A,D8
       0x3f: { bytes: 1, cycles: 4, exec: (cpu) => cpu.cmc() }, // CMC
 
-      // MOV subset (0x40–0x7F). Implement only those needed by tests for now.
-      0x40: { bytes: 1, cycles: 5, exec: (cpu) => cpu.mov_reg_to_reg('b','b') }, // MOV B,B
-      0x41: { bytes: 1, cycles: 5, exec: (cpu) => cpu.mov_reg_to_reg('b','c') }, // MOV B,C
-      0x48: { bytes: 1, cycles: 5, exec: (cpu) => cpu.mov_reg_to_reg('c','b') }, // MOV C,B
-      0x77: { bytes: 1, cycles: 7, exec: (cpu) => cpu.movMFromReg('accumulator') }, // MOV M,A
-      0x7e: { bytes: 1, cycles: 7, exec: (cpu) => cpu.movRegFromM('accumulator') }, // MOV A,M
+      // MOV block (0x40–0x7F): all register and memory moves (non-IO, non-special)
+      // MOV r1,r2 (r in B,C,D,E,H,L,A) => 5 cycles
+      0x40: { bytes: 1, cycles: 5, exec: (cpu) => cpu.mov_reg_to_reg('b','b') },
+      0x41: { bytes: 1, cycles: 5, exec: (cpu) => cpu.mov_reg_to_reg('b','c') },
+      0x42: { bytes: 1, cycles: 5, exec: (cpu) => cpu.mov_reg_to_reg('b','d') },
+      0x43: { bytes: 1, cycles: 5, exec: (cpu) => cpu.mov_reg_to_reg('b','e') },
+      0x44: { bytes: 1, cycles: 5, exec: (cpu) => cpu.mov_reg_to_reg('b','h') },
+      0x45: { bytes: 1, cycles: 5, exec: (cpu) => cpu.mov_reg_to_reg('b','l') },
+      0x47: { bytes: 1, cycles: 5, exec: (cpu) => cpu.mov_reg_to_reg('b','accumulator') },
+      0x48: { bytes: 1, cycles: 5, exec: (cpu) => cpu.mov_reg_to_reg('c','b') },
+      0x49: { bytes: 1, cycles: 5, exec: (cpu) => cpu.mov_reg_to_reg('c','c') },
+      0x4a: { bytes: 1, cycles: 5, exec: (cpu) => cpu.mov_reg_to_reg('c','d') },
+      0x4b: { bytes: 1, cycles: 5, exec: (cpu) => cpu.mov_reg_to_reg('c','e') },
+      0x4c: { bytes: 1, cycles: 5, exec: (cpu) => cpu.mov_reg_to_reg('c','h') },
+      0x4d: { bytes: 1, cycles: 5, exec: (cpu) => cpu.mov_reg_to_reg('c','l') },
+      0x4f: { bytes: 1, cycles: 5, exec: (cpu) => cpu.mov_reg_to_reg('c','accumulator') },
+      0x50: { bytes: 1, cycles: 5, exec: (cpu) => cpu.mov_reg_to_reg('d','b') },
+      0x51: { bytes: 1, cycles: 5, exec: (cpu) => cpu.mov_reg_to_reg('d','c') },
+      0x52: { bytes: 1, cycles: 5, exec: (cpu) => cpu.mov_reg_to_reg('d','d') },
+      0x53: { bytes: 1, cycles: 5, exec: (cpu) => cpu.mov_reg_to_reg('d','e') },
+      0x54: { bytes: 1, cycles: 5, exec: (cpu) => cpu.mov_reg_to_reg('d','h') },
+      0x55: { bytes: 1, cycles: 5, exec: (cpu) => cpu.mov_reg_to_reg('d','l') },
+      0x57: { bytes: 1, cycles: 5, exec: (cpu) => cpu.mov_reg_to_reg('d','accumulator') },
+      0x58: { bytes: 1, cycles: 5, exec: (cpu) => cpu.mov_reg_to_reg('e','b') },
+      0x59: { bytes: 1, cycles: 5, exec: (cpu) => cpu.mov_reg_to_reg('e','c') },
+      0x5a: { bytes: 1, cycles: 5, exec: (cpu) => cpu.mov_reg_to_reg('e','d') },
+      0x5b: { bytes: 1, cycles: 5, exec: (cpu) => cpu.mov_reg_to_reg('e','e') },
+      0x5c: { bytes: 1, cycles: 5, exec: (cpu) => cpu.mov_reg_to_reg('e','h') },
+      0x5d: { bytes: 1, cycles: 5, exec: (cpu) => cpu.mov_reg_to_reg('e','l') },
+      0x5f: { bytes: 1, cycles: 5, exec: (cpu) => cpu.mov_reg_to_reg('e','accumulator') },
+      0x60: { bytes: 1, cycles: 5, exec: (cpu) => cpu.mov_reg_to_reg('h','b') },
+      0x61: { bytes: 1, cycles: 5, exec: (cpu) => cpu.mov_reg_to_reg('h','c') },
+      0x62: { bytes: 1, cycles: 5, exec: (cpu) => cpu.mov_reg_to_reg('h','d') },
+      0x63: { bytes: 1, cycles: 5, exec: (cpu) => cpu.mov_reg_to_reg('h','e') },
+      0x64: { bytes: 1, cycles: 5, exec: (cpu) => cpu.mov_reg_to_reg('h','h') },
+      0x65: { bytes: 1, cycles: 5, exec: (cpu) => cpu.mov_reg_to_reg('h','l') },
+      0x67: { bytes: 1, cycles: 5, exec: (cpu) => cpu.mov_reg_to_reg('h','accumulator') },
+      0x68: { bytes: 1, cycles: 5, exec: (cpu) => cpu.mov_reg_to_reg('l','b') },
+      0x69: { bytes: 1, cycles: 5, exec: (cpu) => cpu.mov_reg_to_reg('l','c') },
+      0x6a: { bytes: 1, cycles: 5, exec: (cpu) => cpu.mov_reg_to_reg('l','d') },
+      0x6b: { bytes: 1, cycles: 5, exec: (cpu) => cpu.mov_reg_to_reg('l','e') },
+      0x6c: { bytes: 1, cycles: 5, exec: (cpu) => cpu.mov_reg_to_reg('l','h') },
+      0x6d: { bytes: 1, cycles: 5, exec: (cpu) => cpu.mov_reg_to_reg('l','l') },
+      0x6f: { bytes: 1, cycles: 5, exec: (cpu) => cpu.mov_reg_to_reg('l','accumulator') },
+      0x78: { bytes: 1, cycles: 5, exec: (cpu) => cpu.mov_reg_to_reg('accumulator','b') },
+      0x79: { bytes: 1, cycles: 5, exec: (cpu) => cpu.mov_reg_to_reg('accumulator','c') },
+      0x7a: { bytes: 1, cycles: 5, exec: (cpu) => cpu.mov_reg_to_reg('accumulator','d') },
+      0x7b: { bytes: 1, cycles: 5, exec: (cpu) => cpu.mov_reg_to_reg('accumulator','e') },
+      0x7c: { bytes: 1, cycles: 5, exec: (cpu) => cpu.mov_reg_to_reg('accumulator','h') },
+      0x7d: { bytes: 1, cycles: 5, exec: (cpu) => cpu.mov_reg_to_reg('accumulator','l') },
+      0x7f: { bytes: 1, cycles: 5, exec: (cpu) => cpu.mov_reg_to_reg('accumulator','accumulator') },
+
+      // MOV r,M and MOV M,r => 7 cycles
+      0x46: { bytes: 1, cycles: 7, exec: (cpu) => cpu.movRegFromM('b') },
+      0x4e: { bytes: 1, cycles: 7, exec: (cpu) => cpu.movRegFromM('c') },
+      0x56: { bytes: 1, cycles: 7, exec: (cpu) => cpu.movRegFromM('d') },
+      0x5e: { bytes: 1, cycles: 7, exec: (cpu) => cpu.movRegFromM('e') },
+      0x66: { bytes: 1, cycles: 7, exec: (cpu) => cpu.movRegFromM('h') },
+      0x6e: { bytes: 1, cycles: 7, exec: (cpu) => cpu.movRegFromM('l') },
+      0x70: { bytes: 1, cycles: 7, exec: (cpu) => cpu.movMFromReg('b') },
+      0x71: { bytes: 1, cycles: 7, exec: (cpu) => cpu.movMFromReg('c') },
+      0x72: { bytes: 1, cycles: 7, exec: (cpu) => cpu.movMFromReg('d') },
+      0x73: { bytes: 1, cycles: 7, exec: (cpu) => cpu.movMFromReg('e') },
+      0x74: { bytes: 1, cycles: 7, exec: (cpu) => cpu.movMFromReg('h') },
+      0x75: { bytes: 1, cycles: 7, exec: (cpu) => cpu.movMFromReg('l') },
+      0x77: { bytes: 1, cycles: 7, exec: (cpu) => cpu.movMFromReg('accumulator') },
+      0x7e: { bytes: 1, cycles: 7, exec: (cpu) => cpu.movRegFromM('accumulator') }
     };
     return CPU8080.ops;
   }
